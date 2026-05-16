@@ -1,0 +1,6 @@
+Tại sao code cũ gây trùng lặp dữ liệu?
+Nhìn vào đoạn mã , lỗi xảy ra do hai kịch bản sau:
+
+Kịch bản 1 (Idempotent bị vi phạm khi mạng lag): Khi client gửi yêu cầu POST để tạo mới, nhưng do mạng chậm, client không nhận được phản hồi 201 Created. Người dùng sốt ruột bấm nút "Đăng ký" thêm một lần nữa. Vì yêu cầu thứ hai gửi lên vẫn không có id (do chưa nhận được phản hồi trước), hệ thống tiếp tục nhảy vào nhánh customer.getId() == null, sinh ra id mới và tạo ra 2 khách hàng trùng thông tin.
+
+Kịch bản 2 (Lỗi logic khi cập nhật): Trong nhánh else (khi client truyền lên một id nào đó để cập nhật), nếu vì một lý do gì đó hệ thống không tìm thấy id này trong danh sách, code của bạn lại thực hiện customers.add(customer). Điều này vô tình tạo ra một bản ghi mới với một id tự do từ phía client, phá vỡ quy tắc "Cập nhật chỉ được chỉnh sửa, không được tạo mới".
